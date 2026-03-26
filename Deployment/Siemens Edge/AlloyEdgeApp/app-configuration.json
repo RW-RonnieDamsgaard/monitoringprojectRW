@@ -1,0 +1,18 @@
+{
+    "configs": [
+        {
+            "name": "alloy_config",
+            "description": "Gather metrics from Edge device.",
+            "filePath": "cfg-data/MES_UNIX.txt",
+            "hostpath": "./cfg-data",
+            "subPath": "",
+            "isJson": false,
+            "isSecure": true,
+            "isVersioned": false,
+            "templateName": "alloy_config",
+            "templatedDescription": "In this configuration file, we can select which collectors we want to enable, and define the endpoint of the database.",
+            "versionName": "",
+            "versionDescription": ""
+        }
+    ]
+}

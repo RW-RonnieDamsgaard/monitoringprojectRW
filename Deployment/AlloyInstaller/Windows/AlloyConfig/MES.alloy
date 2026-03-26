@@ -1,0 +1,258 @@
+// MES TEST ALLOY CONFIG FOR WINDOWS SYSTEMS
+
+//Host: (Windows)
+prometheus.exporter.windows "windows_system" {
+    enabled_collectors  = ["cpu", "cpu_info", "thermalzone", "memory", "logical_disk", "net", "time", "os", "system",]
+}
+
+discovery.relabel "windows_system" {
+    targets = prometheus.exporter.windows.windows_system.targets
+    
+	rule {
+        target_label = "instance"
+        replacement  = "__INSTANCE_NAME__"
+    }
+	
+	rule {
+		target_label = "location"
+		replacement = "__INSTANCE_LOCATION__"
+	}
+	
+	rule {
+		target_label = "servertype"
+		replacement = "__SERVERTYPE__"
+	}
+	
+	rule {
+		target_label = "contactperson"
+		replacement = "__CONTACT__"
+	}
+		
+}
+
+prometheus.scrape "windows_system" {
+    targets         = discovery.relabel.windows_system.output
+    forward_to      = [prometheus.relabel.windows_metrics.receiver]
+    scrape_interval = "20s"
+    scrape_timeout  = "10s"
+}
+
+prometheus.relabel "windows_metrics" {
+
+// CPU
+
+	// Relabel windows_cpu_time_total to cpu_time_total
+	rule {
+		source_labels = ["__name__"]
+		regex = "windows_cpu_time_total"
+		target_label = "__name__"
+		replacement = "cpu_time_total"
+		}
+	
+	// Relabel core label to cpu label
+	rule {
+		source_labels = ["core"]
+		target_label = "cpu"
+		}
+
+
+	// CPU info metric -> fælles navn
+	rule {
+		source_labels = ["__name__"]
+		regex = "windows_cpu_info"
+		target_label = "__name__"
+		replacement = "cpu_info"
+		}
+
+	// name -> model_name (unix uses model_name, so we will force windows do do the same to unify the metrics)
+	rule {
+		source_labels = ["name"]
+		target_label = "model_name"
+		}
+
+// Memory
+
+	// Memory available
+	rule {
+		source_labels = ["__name__"]
+		regex = "windows_memory_available_bytes"
+		target_label = "__name__"
+		replacement = "mem_available_bytes"
+	}
+
+	// Memory total
+	rule {
+		source_labels = ["__name__"]
+		regex = "windows_memory_physical_total_bytes"
+		target_label = "__name__"
+		replacement = "mem_total_bytes"
+	}
+
+// Filesystem
+
+	// Filesystem size
+	rule {
+		source_labels = ["__name__"]
+		regex = "windows_logical_disk_size_bytes"
+		target_label = "__name__"
+		replacement = "fs_size_bytes"
+	}
+
+	// Filesystem free
+	rule {
+		source_labels = ["__name__"]
+		regex = "windows_logical_disk_free_bytes"
+		target_label = "__name__"
+		replacement = "fs_free_bytes"
+	}
+
+	// volume -> mount
+	rule {
+		source_labels = ["volume"]
+		target_label = "mount"
+	}
+
+	// windows_logical_disk_read_bytes_total -> disk_read_bytes_total
+	rule {
+		source_labels = ["__name__"]
+		regex         = "windows_logical_disk_read_bytes_total"
+		target_label  = "__name__"
+		replacement   = "disk_read_bytes_total"
+	}
+
+	// windows_logical_disk_write_bytes_total -> disk_write_bytes_total
+	rule {
+		source_labels = ["__name__"]
+		regex         = "windows_logical_disk_write_bytes_total"
+		target_label  = "__name__"
+		replacement   = "disk_write_bytes_total"
+	}
+
+	// volume -> disk
+	rule {
+		source_labels = ["volume"]
+		target_label  = "disk"
+	}
+
+// OS
+	
+	// windows_system_boot_time_timestamp -> boot_time
+	rule {
+		source_labels = ["__name__"]
+		regex = "windows_system_boot_time_timestamp"
+		target_label = "__name__"
+		replacement = "boot_time"
+	}
+	
+	//windows_time_current_timestamp_seconds -> current_time
+	rule {
+		source_labels = ["__name__"]
+		regex = "windows_time_current_timestamp_seconds"
+		target_label = "__name__"
+		replacement = "current_time"
+	}
+
+	//windows_os_info -> os_info
+	rule {
+		source_labels = ["__name__"]
+		regex = "windows_os_info"
+		target_label = "__name__"
+		replacement = "os_info"
+	}
+	
+	//product -> system_name
+	rule {
+		source_labels = ["product"]
+		target_label = "system_name"
+	}
+
+// Network
+	
+	//windows_os_hostname -> os_hostname
+	rule {
+		source_labels = ["__name__"]
+		regex = "windows_os_hostname"
+		target_label = "__name__"
+		replacement = "os_hostname"
+	}
+
+	//windows_net_nic_address_info -> nic_info
+	rule {
+		source_labels = ["__name__"]
+		regex = "windows_net_nic_address_info"
+		target_label = "__name__"
+		replacement = "nic_info"
+	}
+
+	// windows_net_bytes_received_total -> net_receive_bytes_total
+	rule {
+		source_labels = ["__name__"]
+		regex = "windows_net_bytes_received_total"
+		target_label = "__name__"
+		replacement = "net_receive_bytes_total"
+	}
+
+	// windows_net_bytes_sent_total -> net_transmit_bytes_total
+	rule {
+		source_labels = ["__name__"]
+		regex = "windows_net_bytes_sent_total"
+		target_label = "__name__"
+		replacement = "net_transmit_bytes_total"
+	}
+
+	// nic -> device
+	rule {
+		source_labels = ["nic"]
+		target_label = "device"
+	}
+	
+// Forward
+
+		forward_to = [prometheus.remote_write.edge_mimir.receiver]
+}
+
+
+// Send det hele til mimir
+prometheus.remote_write "edge_mimir" {
+    endpoint {
+        url = "http://10.224.92.41:9009/api/v1/push"
+    }
+}
+
+
+
+
+/// LOKI under here
+
+
+
+loki.source.windowsevent "application"  {
+    eventlog_name = "Application"
+	bookmark_path = "C:/ProgramData/alloy-application-bookmark.xml"
+	labels = {
+		job = "windows-eventlog",
+		instance = "__INSTANCE_NAME__",
+		location = "__INSTANCE_LOCATION__",
+		log = "application",
+	}
+    forward_to = [loki.write.lokal_loki.receiver]
+}
+
+
+loki.source.windowsevent "system" {
+	eventlog_name = "System"
+	bookmark_path = "C:/ProgramData/alloy-system-bookmark.xml"
+	labels = {
+		job = "windows-eventlog",
+		instance = "__INSTANCE_NAME__",
+		location = "__INSTANCE_LOCATION__",
+		log = "system",
+	}
+	forward_to = [loki.write.lokal_loki.receiver]
+}
+
+loki.write "lokal_loki" {
+  endpoint {
+    url = "http://10.224.92.41:3100/loki/api/v1/push"
+  }
+}

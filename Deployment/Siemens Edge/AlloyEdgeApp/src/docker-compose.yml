@@ -1,0 +1,31 @@
+version: '2.4'
+services:
+
+  alloy:
+    image: grafana/alloy:latest
+    restart: always
+    container_name: alloy
+    ports:
+      - "9000:52630"
+    volumes:
+      - './cfg-data/:/cfg-data/'
+    command:
+      - run
+      - "--server.http.listen-addr=0.0.0.0:52630"
+      - "--storage.path=/var/lib/alloy/data"
+      - /cfg-data/MES_UNIX.txt
+    privileged: true
+    environment:
+      - PROCFS_PATH=/host/proc          # added for IP-test
+      - SYSFS_PATH=/host/sys            # added for IP-test
+    networks:
+      - monitoring
+    mem_limit: 521mb
+
+
+networks:
+  monitoring:
+    driver: bridge
+  proxy-redirect:
+    external: true
+    name: proxy-redirect

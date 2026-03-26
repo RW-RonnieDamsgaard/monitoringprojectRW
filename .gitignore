@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+
+# Virtual environment
+venv/
+.env/
+.env.* 
+
+# PyInstaller
+dist/
+build/
+*.spec
+
+# Installer binaries
+*.exe
+*.msi
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# OS / Editor specific
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Ignore release artifacts (optional)
+releases/
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.slnx
+*.slnx.sqlite
+*.vsidx
+*.Backup.json
+*.DocumentLayout.json
+
+# Temporary / test files
+testfile.py

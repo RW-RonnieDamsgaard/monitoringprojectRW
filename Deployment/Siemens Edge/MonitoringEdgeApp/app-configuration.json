@@ -1,0 +1,33 @@
+{
+    "configs": [
+        {
+            "name": "mimir_config",
+            "description": "Configuration for Mimir Database.",
+            "filePath": "cfg-data/mimir-config.yml",
+            "hostpath": "./cfg-data",
+            "subPath": "",
+            "isJson": false,
+            "isSecure": true,
+            "isVersioned": false,
+            "templateName": "mimir_config",
+            "templatedDescription": "Retention period is set to 7 days.",
+            "versionName": "",
+            "versionDescription": ""
+        },
+
+        {
+            "name": "loki_config",
+            "description": "Loki is the database for logs from various systems.",
+            "filePath": "cfg-data/loki-config.yml",
+            "hostpath": "./cfg-data",
+            "subPath": "",
+            "isJson": false,
+            "isSecure": true,
+            "isVersioned": false,
+            "templateName": "loki_config",
+            "templatedDescription": "Configure Loki Database.",
+            "versionName": "",
+            "versionDescription": ""
+        }
+    ]
+}
